@@ -1,0 +1,53 @@
+{
+  "$schema": "./CWC_manifest_Schema.json",
+  "mver": "1.2.0",
+  "control": {
+    "identity": {
+      "name": "MyControl12",
+      "version": "1.0.1",
+      "displayname": "MyControl12",
+      "icon": "./icon/web.ico",
+      "type": "guid://0EED4DAC-4C97-4086-B1E2-6AA942EC4DA7",
+      "start": "./control/index.html"
+    },
+    "contracts": {
+      "api": {
+        "methods": {},
+        "events": {
+          "onChange": {
+            "arguments": {
+              "newValue": { "type": "string" }
+            },
+            "description": "Fires when the user changes the text value"
+          }
+        },
+        "properties": {
+          "CardNo": {
+            "type": "string",
+            "default": "Enter text...",
+            "description": "CardNo text displayed when empty"
+          }
+        }
+      }
+    },
+    "types": {},
+    "environment": {
+      "prerequisites": {
+        "renderingspace": {
+          "minwidth": 100,
+          "maxwidth": 800,
+          "defaultwidth": 300,
+          "minheight": 30,
+          "maxheight": 200,
+          "defaultheight": 50,
+          "units": "px"
+        }
+      }
+    },
+    "metadata": {
+      "author": "Chetan",
+      "description": "A simple custom input field control for WinCC Unified",
+      "keywords": ["input", "text", "control"]
+    }
+  }
+}

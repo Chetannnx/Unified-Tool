@@ -1,0 +1,46 @@
+<!DOCTYPE html> 
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>MyControl12</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script src="./js/webcc.min.js"></script>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      align-items: center;
+      background: transparent;
+      gap: 10px;
+    }
+
+    #myInputField {
+      width: 80%;
+      max-width: 400px;
+      font-size: 1rem;
+      padding: 6px 10px;
+      border: 1px solid #888;
+      border-radius: 5px;
+      box-sizing: border-box;
+    }
+
+    #myIframe {
+      width: 100%;
+      height: 100%;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+  </style>
+</head>
+<body>
+  <input type="text" id="myInputField" placeholder="Enter text..." />
+  <iframe src="http://localhost:3002/tees" id="myIframe"></iframe>
+
+  <script src="./control.js"></script>
+</body>
+</html>

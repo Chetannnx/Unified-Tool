@@ -1,76 +1,146 @@
 (function () {
   'use strict';
 
-  let inputElement;
-  let iframeElement;
+  let iframeEl;
+  let selectedField = "";
 
-  function updateIframe(cardNo) {
-    if (!iframeElement) return;
-    const url = `https://localhost:3002/tees?CARD_NO=${encodeURIComponent(cardNo || '')}`;
-    iframeElement.src = url;
+  const KEYBOARD_ORIGIN = "https://192.168.1.2:3003";
+
+  // =========================
+  // 🔥 SEND VALUE TO KEYBOARD
+  // =========================
+  function sendToKeyboard(value) {
+    if (!iframeEl) return;
+
+    iframeEl.contentWindow.postMessage({
+      type: "setFieldName",
+      name: selectedField,
+      value: value || ""
+    }, "*");
+
+    console.log("➡️ Sent to keyboard:", selectedField, value);
   }
 
+  // =========================
+  // 🔥 RECEIVE FROM KEYBOARD
+  // =========================
+  function handleKeyboardMessage(event) {
+
+    if (event.origin !== KEYBOARD_ORIGIN) return;
+    if (!event.data) return;
+
+    console.log("⬅️ Message:", event.data);
+
+    // =========================
+    // 🔥 KEY INPUT
+    // =========================
+    if (event.data.type === "keyboardInput") {
+
+      const value = event.data.value;
+
+      console.log("Keyboard Value:", value);
+
+      // 🔥 WRITE TO CORRECT TAG
+      switch (selectedField) {
+
+        case "SetPoint":
+          WebCC.Properties.SetPoint = value;
+          break;
+
+        case "SetParam":
+          WebCC.Properties.SetParam = value;
+          break;
+
+        case "SetPressure":
+          WebCC.Properties.SetPressure = value;
+          break;
+      }
+    }
+
+    // =========================
+    // 🔥 ENTER → CLOSE KEYBOARD
+    // =========================
+    if (event.data.type === "keyboardEnter") {
+      iframeEl.style.display = "none";
+    }
+  }
+
+  // =========================
+  // 🔥 TAG → CWC
+  // =========================
   function setProperty(change) {
-    if (!inputElement) return;
 
-    switch (change.key) {
-      case 'CardNo':
-        if (inputElement.value !== change.value) {
-          inputElement.value = change.value ?? '';
-          updateIframe(change.value ?? '');
-        }
-        break;
+    // 🔥 WHICH FIELD SELECTED
+    if (change.key === "SelectedField") {
+      selectedField = change.value;
+      console.log("✅ Selected Field:", selectedField);
+
+      // 🔥 SEND CURRENT VALUE TO KEYBOARD
+      let value = "";
+
+      switch (selectedField) {
+        case "SetPoint":
+          value = WebCC.Properties.SetPoint;
+          break;
+
+        case "SetParam":
+          value = WebCC.Properties.SetParam;
+          break;
+
+        case "SetPressure":
+          value = WebCC.Properties.SetPressure;
+          break;
+      }
+
+      sendToKeyboard(value);
+    }
+
+    // 🔥 UPDATE VALUE IF TAG CHANGES
+    if (change.key === selectedField) {
+      sendToKeyboard(change.value);
     }
   }
 
-  function onInputChange(event) {
-    const newValue = event.target.value;
-    WebCC.setProperty('CardNo', newValue);
-    WebCC.raiseEvent('onChange', { value: newValue });
+  // =========================
+  // 🔥 INIT
+  // =========================
+  function initialize() {
 
-    updateIframe(newValue);
-  }
+    iframeEl = document.getElementById("keyboardFrame");
 
-  function initializeInput() {
-    inputElement = document.getElementById('myInputField');
-    iframeElement = document.getElementById('myIframe');
-
-    if (!inputElement) {
-      console.error("❌ Input element not found!");
-      return;
-    }
-    if (!iframeElement) {
-      console.error("❌ Iframe element not found!");
+    if (!iframeEl) {
+      console.error("❌ iframe not found");
       return;
     }
 
-    inputElement.addEventListener('input', onInputChange);
-    inputElement.addEventListener('change', onInputChange);
-
-    const currentCardNo = WebCC.Properties.CardNo;
-    setProperty({ key: 'CardNo', value: currentCardNo });
-    updateIframe(currentCardNo);
+    window.addEventListener("message", handleKeyboardMessage);
 
     WebCC.onPropertyChanged.subscribe(setProperty);
+
+    console.log("🚀 Multi-field keyboard ready");
   }
 
+  // =========================
+  // 🔥 START
+  // =========================
   WebCC.start(
     function (result) {
       if (result) {
-        console.log("✅ Connected to Unified Runtime");
-        initializeInput();
+        initialize();
       } else {
-        console.error("❌ Connection to Unified Runtime failed");
+        console.error("❌ CWC Failed");
       }
     },
     {
       methods: {},
-      events: ['onChange'],
+      events: [],
       properties: {
-        CardNo: 'Enter text...',
+        SetPoint: '',
+        SetParam: '',
+        SetPressure: '',
+        SelectedField: ''
       }
-    },
-    [],
-    10000
+    }
   );
+
 })();

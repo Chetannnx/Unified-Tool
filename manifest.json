@@ -4,8 +4,8 @@
   "control": {
     "identity": {
       "name": "MyControl12",
-      "version": "1.0.1",
-      "displayname": "MyControl12",
+      "version": "1.0.4",
+      "displayname": "KeyboardBridgeMulti",
       "icon": "./icon/web.ico",
       "type": "guid://0EED4DAC-4C97-4086-B1E2-6AA942EC4DA7",
       "start": "./control/index.html"
@@ -16,16 +16,27 @@
         "events": {
           "onChange": {
             "arguments": {
-              "newValue": { "type": "string" }
+              "value": { "type": "string" }
             },
-            "description": "Fires when the user changes the text value"
+            "description": "Fires when value changes"
           }
         },
         "properties": {
-          "CardNo": {
+          "SetPoint": {
             "type": "string",
-            "default": "Enter text...",
-            "description": "CardNo text displayed when empty"
+            "default": ""
+          },
+          "SetParam": {
+            "type": "string",
+            "default": ""
+          },
+          "SetPressure": {
+            "type": "string",
+            "default": ""
+          },
+          "SelectedField": {
+            "type": "string",
+            "default": ""
           }
         }
       }
@@ -46,8 +57,8 @@
     },
     "metadata": {
       "author": "Chetan",
-      "description": "A simple custom input field control for WinCC Unified",
-      "keywords": ["input", "text", "control"]
+      "description": "Multi-field virtual keyboard bridge for HMI",
+      "keywords": ["keyboard", "hmi", "multi-tag", "bridge"]
     }
   }
 }
